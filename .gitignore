@@ -3,6 +3,8 @@ data/*.sqlite
 data/*.sqlite-*
 data/stickers/*
 !data/stickers/.gitkeep
+data/thumbs/
+data/models/
 data/tmp/*
 !data/tmp/.gitkeep
 .env

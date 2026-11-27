@@ -3,58 +3,90 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff8ec" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#17132b" media="(prefers-color-scheme: dark)">
     <title>PickaSticka</title>
+    <link rel="preload" href="/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
+    <header class="topbar">
+      <a class="wordmark" href="/" aria-label="PickaSticka home">PickaSticka</a>
+
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="search" type="search" placeholder="Search by name or by what's in it" autocomplete="off" spellcheck="false" aria-label="Search">
+        <kbd>/</kbd>
+      </label>
+
+      <button class="button button-primary" id="add-button" type="button">Add stickers</button>
+      <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.zip,image/*,application/zip" multiple hidden>
+    </header>
+
+    <nav class="viewbar" aria-label="Views and filters">
+      <div class="tabs" role="tablist">
+        <button class="tab" type="button" role="tab" data-view="library" aria-selected="true">Library <span class="tab-count" id="library-count"></span></button>
+        <button class="tab" type="button" role="tab" data-view="discover" aria-selected="false">Discover</button>
+      </div>
+
+      <div class="filters" id="library-filters">
+        <div class="segmented" role="group" aria-label="Show">
+          <button type="button" data-kind="all" aria-pressed="true">All</button>
+          <button type="button" data-kind="still" aria-pressed="false">Still</button>
+          <button type="button" data-kind="animated" aria-pressed="false">GIFs</button>
+        </div>
+        <select id="sort" aria-label="Sort by">
+          <option value="used">Most copied</option>
+          <option value="new">Newest</option>
+          <option value="name">Name</option>
+        </select>
+      </div>
+    </nav>
+
     <main class="shell">
-      <section class="hero" aria-labelledby="page-title">
-        <div>
-          <p class="eyebrow">Sticker stash</p>
-          <h1 id="page-title">PickaSticka</h1>
-          <p class="intro">Drop, paste, upload, then click any sticker to copy it for Teams, Discord, and wherever else chaos is required.</p>
+      <section id="view-library" role="tabpanel" aria-label="Library">
+        <p class="result-note" id="result-note" hidden></p>
+        <div class="grid" id="library-grid"></div>
+
+        <div class="notice" id="library-empty" hidden>
+          <h2 id="library-empty-title"></h2>
+          <p id="library-empty-text"></p>
         </div>
-        <form class="upload-panel" id="upload-form">
-          <label class="drop-zone" id="drop-zone">
-            <input id="file-input" type="file" name="stickers" accept=".jpg,.jpeg,.png,.gif,.webp,.zip,image/*,application/zip" multiple>
-            <span class="drop-title">Drop stickers or a zip</span>
-            <span class="drop-copy">Paste from clipboard anywhere on this page, too.</span>
-          </label>
-          <div class="actions">
-            <button type="button" id="pick-files">Choose files</button>
-            <button type="submit" id="upload-button">Upload</button>
-          </div>
-          <p class="status" id="status" role="status" aria-live="polite"></p>
-        </form>
+
+        <button class="button web-search" id="web-search" type="button" hidden></button>
       </section>
 
-      <section class="toolbar" aria-label="Sticker controls">
-        <div>
-          <strong id="sticker-count">0 stickers</strong>
-          <span>Sorted by copy count</span>
-        </div>
-        <input id="search" type="search" placeholder="Find a sticker">
-      </section>
-
-      <section class="sticker-grid" id="sticker-grid" aria-label="Saved stickers"></section>
-      <section class="empty-state" id="empty-state">
-        <h2>No stickers yet</h2>
-        <p>Upload JPEGs, PNGs, GIFs, WEBPs, or a zip full of them.</p>
+      <section id="view-discover" role="tabpanel" aria-label="Discover" hidden>
+        <div id="discover-body"></div>
+        <p class="attribution" id="attribution" hidden></p>
       </section>
     </main>
 
-    <template id="sticker-card-template">
-      <button class="sticker-card" type="button">
-        <span class="sticker-art-wrap">
-          <img class="sticker-art" width="320" height="320" decoding="async" alt="">
-        </span>
-        <span class="sticker-meta">
-          <span class="sticker-name"></span>
-          <span class="copy-count"></span>
-        </span>
-      </button>
-    </template>
+    <div class="drop-overlay" id="drop-overlay" hidden>
+      <p>Drop to add to your library</p>
+    </div>
 
-    <script src="/app.js" defer></script>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <dialog class="detail" id="detail" aria-labelledby="detail-name">
+      <form method="dialog" class="detail-close">
+        <button class="icon-button" aria-label="Close">&times;</button>
+      </form>
+      <div class="detail-art"><img id="detail-image" alt=""></div>
+      <div class="detail-body">
+        <input class="detail-name" id="detail-name" type="text" maxlength="180" aria-label="Sticker name">
+        <p class="detail-meta" id="detail-meta"></p>
+        <div class="detail-actions">
+          <button class="button button-primary" type="button" data-action="copy">Copy</button>
+          <button class="button" type="button" data-action="copy-still" hidden>Copy still frame</button>
+          <button class="button" type="button" data-action="copy-link">Copy link</button>
+          <a class="button" id="detail-download" download>Download</a>
+          <button class="button" type="button" data-action="similar">Find similar</button>
+          <button class="button button-danger" type="button" data-action="delete">Delete</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="/app.js" type="module"></script>
   </body>
 </html>

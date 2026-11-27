@@ -1,4 +1,4 @@
-const IMAGE_CACHE = "pickasticka-images-v1";
+const IMAGE_CACHE = "pickasticka-images-v2";
 const IMAGE_PATHS = ["/thumbs/", "/stickers/"];
 
 self.addEventListener("install", () => {

@@ -1,6 +1,6 @@
 {
   "name": "pickasticka",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A small self-hosted sticker clipboard and upload hub.",
   "main": "server.js",
   "type": "commonjs",
@@ -17,6 +17,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "better-sqlite3": "^12.4.6",
     "express": "^5.1.0",
     "multer": "^2.0.2",

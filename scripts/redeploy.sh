@@ -8,6 +8,9 @@ cd "$APP_DIR"
 
 git pull --ff-only
 
+# Smart search runs on the CPU; skip onnxruntime's very large optional GPU download.
+export ONNXRUNTIME_NODE_INSTALL=skip
+
 if [[ -f package-lock.json ]]; then
   npm ci --omit=dev
 else
